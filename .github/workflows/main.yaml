@@ -1,7 +1,6 @@
 name: Build standalone apps
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
@@ -29,5 +28,5 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
-          name: app-${{ matrix.os }}
+          name: GRAPHEWR-v-${{ matrix.os }}
           path: dist/*

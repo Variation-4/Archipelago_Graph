@@ -36,7 +36,7 @@ class Log:
         :param timestamps: ordered list of all check timestamps in the log file
         """
         self.players = players
-        self.players_relative = dict() #possibly somehow add documentation regarding this
+        self.players_relative = dict() # dictionary of times for each player relative to the oldest time
         self.filepath = filepath
         self.filename = filename
         self.timestamps = timestamps
@@ -83,7 +83,7 @@ def format_check_timeline(log: list[list[str]], debug: bool = False) -> tuple[di
 
     return players, timestamps
 
-def array(size: int, f) -> list[int | float]:
+def array(size: int, f: callable[[int], ...]) -> list[int | float]:
     """
     Creates a list of the given size containing values dependent on a given function (f(index)).
     :param size: the size of the list
@@ -260,30 +260,31 @@ def file_menu(logs: list[Log], full: bool, debug: bool = False) -> None:
     file_menu_message()
     while True:
         choice = input().split(" ")
-        if choice[0] == "remove":
-            try:
-                rm_log = logs.pop(int(choice[1]))
-                if debug:
-                    print("Removed log:", rm_log.filename, "(", rm_log, ")")
-                    input("Press ENTER to continue")
+        match choice[0]:
+            case "remove":
+                try:
+                    rm_log = logs.pop(int(choice[1]))
+                    if debug:
+                        print("Removed log:", rm_log.filename, "(", rm_log, ")")
+                        input("Press ENTER to continue")
+                    file_menu_message()
+                except ValueError:
+                    print("Invalid selection - not a number")
+                except IndexError:
+                    print("Invalid selection - invalid index")
+                except Exception as e:
+                    print("Unexpected error:", e)
+            case "add":
+                if len(choice) > 1:
+                    add_file(" ".join(choice[1:]), logs, debug)
+                else:
+                    add_file(None, logs, debug)
                 file_menu_message()
-            except ValueError:
-                print("Invalid selection - not a number")
-            except IndexError:
-                print("Invalid selection - invalid index")
-            except Exception as e:
-                print("Unexpected error:", e)
-        elif choice[0] == "add":
-            if len(choice) > 1:
-                add_file(" ".join(choice[1:]), logs, debug)
-            else:
-                add_file(None, logs, debug)
-            file_menu_message()
-        elif choice[0] == "q":
-            show_help()
-            break
-        else:
-            print("Invalid input")
+            case "q":
+                show_help()
+                break
+            case _:
+                print("Invalid input")
 
 def export(log_i: int, path: str | None, logs: list[Log]) -> None:
     """
@@ -373,40 +374,41 @@ def main():
     show_help()
     while True:
         choice = input().split(" ")
-        if choice[0] == "debug": # Toggle debug
-            if debug:
-                debug = False
-                print("Debug is now false")
-            else:
-                debug = True
-                print("Debug is now true")
-        elif choice[0] == "f": # Select file to read from
-            if len(choice) >= 2 and choice[1] == "add":
-                if len(choice) >= 3:
-                    add_file(" ".join(choice[2:]), logs, debug)
+        match choice[0]:
+            case "debug": # Toggle debug
+                if debug:
+                    debug = False
+                    print("Debug is now false")
                 else:
-                    add_file(None, logs, debug)
-            else:
-                file_menu(logs, choice[1] == "full" if len(choice) > 1 else False, debug)
-        elif choice[0] == "1": # Quantity graph
-            graph(logs, "Amount of Checks", lambda x: array(len(x), lambda y: y), debug)
-        elif choice[0] == "2": # Percentage graph
-            graph(logs, "Percentage of Presently Completed Checks", lambda x: array(len(x),
+                    debug = True
+                    print("Debug is now true")
+            case "f": # Select file to read from
+                if len(choice) >= 2 and choice[1] == "add":
+                    if len(choice) >= 3:
+                        add_file(" ".join(choice[2:]), logs, debug)
+                    else:
+                        add_file(None, logs, debug)
+                else:
+                    file_menu(logs, choice[1] == "full" if len(choice) > 1 else False, debug)
+            case "1": # Quantity graph
+                graph(logs, "Amount of Checks", lambda x: array(len(x), lambda y: y), debug)
+            case "2": # Percentage graph
+                graph(logs, "Percentage of Presently Completed Checks", lambda x: array(len(x),
                                                                                     lambda y: (y/len(x) * 100)), debug)
-        elif choice[0] == "e":
-            if len(choice) >= 2:
-                if len(choice) >= 3:
-                    export(int(choice[1]), " ".join(choice[2:]), logs)
+            case "e":
+                if len(choice) >= 2:
+                    if len(choice) >= 3:
+                        export(int(choice[1]), " ".join(choice[2:]), logs)
+                    else:
+                        export(int(choice[1]), None, logs)
                 else:
-                    export(int(choice[1]), None, logs)
-            else:
-                export(0, None, logs)
-        elif choice[0] == "h": # Print help message
-            show_help()
-        elif choice[0] == "q": # Quit
-            break
-        else:
-            print("Invalid input")
+                    export(0, None, logs)
+            case "h": # Print help message
+                show_help()
+            case "q": # Quit
+                break
+            case _:
+                print("Invalid input")
 
 if __name__ == '__main__':
     main()
