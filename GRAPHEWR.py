@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import tkinter as tk
 from tkinter import filedialog
+from collections.abc import Callable
 
 #--CONSTANTS--##############################################
 HELP_STRING = ("-- 'f' to open log file manager\n"
@@ -83,7 +84,7 @@ def format_check_timeline(log: list[list[str]], debug: bool = False) -> tuple[di
 
     return players, timestamps
 
-def array(size: int, f: callable[[int], ...]) -> list[int | float]:
+def array(size: int, f: Callable[[int], ...]) -> list[int | float]:
     """
     Creates a list of the given size containing values dependent on a given function (f(index)).
     :param size: the size of the list
